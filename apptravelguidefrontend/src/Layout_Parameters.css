@@ -1,0 +1,29 @@
+/*
+  Layout_Parameters.css
+*/
+
+
+/*
+Usage
+var(--sidebar-color);
+var(--sidebar-background-color);
+*/
+:root {
+  --sidebar-color: #2e7d32;
+  --sidebar-background-color: #1b5e20;
+  --sidebar-border-bottom-color: #154a19;
+}
+
+/* მენიუს ღილაკი (TopNavMenu-ის Button variant="sidebar") მენიუს ფერებით */
+.btn-sidebar {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--sidebar-color);
+  --bs-btn-border-color: var(--sidebar-color);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--sidebar-background-color);
+  --bs-btn-hover-border-color: var(--sidebar-background-color);
+  --bs-btn-focus-box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--sidebar-color) 50%, transparent);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--sidebar-border-bottom-color);
+  --bs-btn-active-border-color: var(--sidebar-border-bottom-color);
+}
