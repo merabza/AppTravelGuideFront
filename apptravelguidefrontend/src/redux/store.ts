@@ -20,8 +20,9 @@ import { masterdataApi } from "../appcarcass/redux/api/masterdataApi";
 import { rightsApi } from "../appcarcass/redux/api/rightsApi";
 import { userRightsApi } from "../appcarcass/redux/api/userRightsApi";
 
-//Apis - project: TravelGuide-ის api-ები მე-3 ეტაპზე ემატება (reducer-შიც და middleware-შიც;
-//src/testUtils/testStore.ts-შიც)
+//Apis - project (reducer-შიც და middleware-შიც; src/testUtils/testStore.ts-შიც)
+import { routesApi } from "./api/routesApi";
+import { visitsApi } from "./api/visitsApi";
 
 export const store = configureStore({
     reducer: {
@@ -31,6 +32,9 @@ export const store = configureStore({
         [masterdataApi.reducerPath]: masterdataApi.reducer,
         [rightsApi.reducerPath]: rightsApi.reducer,
         [userRightsApi.reducerPath]: userRightsApi.reducer,
+        //reducers - project
+        [routesApi.reducerPath]: routesApi.reducer,
+        [visitsApi.reducerPath]: visitsApi.reducer,
         //states - carcass
         alertState: alertReducer,
         appParametersState: appParametersReducer,
@@ -50,6 +54,9 @@ export const store = configureStore({
             masterdataApi.middleware,
             rightsApi.middleware,
             userRightsApi.middleware,
+            //middlewares - project
+            routesApi.middleware,
+            visitsApi.middleware,
         ]),
 });
 

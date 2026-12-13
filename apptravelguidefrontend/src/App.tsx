@@ -72,11 +72,15 @@ import {
     faSort,
     faSortUp,
     faSortDown,
+    faRoute,
 } from "@fortawesome/free-solid-svg-icons";
 import Layout from "./appcarcass/common/Layout";
 import Profile from "./appcarcass/user/Profile";
 import FrmRights from "./appcarcass/rights/FrmRights";
 import Home from "./pages/Home";
+import RoutesPage from "./routes/RoutesPage";
+import LocationVisits from "./visits/LocationVisits";
+import VisitForm from "./visits/VisitForm";
 import MdItemEdit from "./appcarcass/masterdata/MdItemEdit";
 import PageNotFound from "./appcarcass/common/PageNotFound";
 import { FC } from "react";
@@ -133,8 +137,16 @@ library.add(
     faAngleDoubleRight,
     faSort,
     faSortUp,
-    faSortDown
+    faSortDown,
+    // მარშრუტების მენიუს პუნქტის ხატულა (MenIconName = "route")
+    faRoute
 );
+
+// მენიუში არმყოფი გვერდების სათაურები ბრაუზერის ჩანართისთვის (გასაღები მისამართის პირველი ნაწილია)
+const pageTitles: Record<string, string> = {
+    visitNew: "ახალი ვიზიტი",
+    locationVisits: "ვიზიტები",
+};
 
 // მონაცემების როუტერი (createBrowserRouter), როგორც errata-სა და GanmartebaGe-ში: რედაქტორებს useBlocker დასჭირდებათ
 const router = createBrowserRouter(
@@ -147,7 +159,7 @@ const router = createBrowserRouter(
             }
         >
             <Route path="/" element={<PrivateApp />}>
-                <Route path="/*" element={<Layout />}>
+                <Route path="/*" element={<Layout pageTitles={pageTitles} />}>
                     <Route index element={<Home />} />
 
                     <Route path="profile" element={<Profile />} />
@@ -186,7 +198,10 @@ const router = createBrowserRouter(
 
                     {/* Project AppRoutes start */}
 
-                    {/* TravelGuide-ის გვერდები (მარშრუტების სია, ვიზიტი, სურათები) მე-3 ეტაპზე ემატება (TravelGuide#2) */}
+                    {/* TravelGuide (TravelGuide#2): მარშრუტების სია, ვიზიტის დაფიქსირება ფოტოებით, ლოკაციის ვიზიტები */}
+                    <Route path="routes" element={<RoutesPage />} />
+                    <Route path="visitNew/:locationId" element={<VisitForm />} />
+                    <Route path="locationVisits/:locationId" element={<LocationVisits />} />
 
                     {/* Project AppRoutes finish */}
 

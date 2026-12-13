@@ -29,8 +29,7 @@ afterEach(() => {
 });
 
 describe("store", () => {
-    // the project apis join the list with the next stage of TravelGuide#2
-    it("holds the state of every api and slice of appcarcass", async () => {
+    it("holds the state of every api and slice of appcarcass and of the project apis", async () => {
         const store = await freshStore();
 
         expect(Object.keys(store.getState()).sort()).toEqual(
@@ -46,8 +45,10 @@ describe("store", () => {
                 "navMenuState",
                 "rightsApi",
                 "rightsState",
+                "routesApi",
                 "userRightsApi",
                 "userState",
+                "visitsApi",
             ].sort()
         );
     });

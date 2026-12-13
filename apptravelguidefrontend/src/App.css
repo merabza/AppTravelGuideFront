@@ -36,3 +36,34 @@
     transform: rotate(360deg);
   }
 }
+
+/* TravelGuide: ვიზიტის ფოტოების ესკიზები და არჩეული ფოტოების წინასწარი ხედი (ტელეფონზეც ერთ რიგში რამდენიმე ჩანს) */
+.visit-image-thumb {
+    border: 0;
+    padding: 0;
+    background: none;
+}
+
+.visit-image-thumb img,
+.photo-preview img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.photo-preview {
+    position: relative;
+}
+
+.photo-preview .btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 0 6px;
+    line-height: 1.2;
+}
+
+.visit-comment {
+    white-space: pre-line;
+}

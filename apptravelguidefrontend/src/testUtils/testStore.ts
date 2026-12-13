@@ -12,12 +12,16 @@ import navMenuReducer from "../appcarcass/redux/slices/navMenuSlice";
 import userReducer from "../appcarcass/redux/slices/userSlice";
 import type { IMenuItmModel } from "../appcarcass/redux/types/userRightsTypes";
 import type { ILookup } from "../appcarcass/redux/types/masterdataTypes";
+import { routesApi } from "../redux/api/routesApi";
+import { visitsApi } from "../redux/api/visitsApi";
 
 // The part of the application store that the pages and their apis use in tests.
-// The project apis (the next stage of TravelGuide#2) go here as well as into src/redux/store.ts.
+// The project apis go here as well as into src/redux/store.ts.
 const rootReducer = combineReducers({
     [dataTypesApi.reducerPath]: dataTypesApi.reducer,
     [masterdataApi.reducerPath]: masterdataApi.reducer,
+    [routesApi.reducerPath]: routesApi.reducer,
+    [visitsApi.reducerPath]: visitsApi.reducer,
     alertState: alertReducer,
     appParametersState: appParametersReducer,
     dataTypesState: dataTypesReducer,
@@ -86,7 +90,9 @@ export function createTestStore(options: TestStoreOptions = {}) {
         middleware: (getDefaultMiddleware) =>
             getDefaultMiddleware({ serializableCheck: false }).concat(
                 dataTypesApi.middleware,
-                masterdataApi.middleware
+                masterdataApi.middleware,
+                routesApi.middleware,
+                visitsApi.middleware
             ),
     });
 }
@@ -96,8 +102,10 @@ export type TestStore = ReturnType<typeof createTestStore>;
 export interface FetchCall {
     method: string;
     url: string;
+    // the parsed JSON body, or the raw text of another body (a multipart upload)
     body: unknown;
     authorization: string | null;
+    contentType: string | null;
 }
 
 export interface FetchReply {
@@ -105,6 +113,17 @@ export interface FetchReply {
     body?: unknown;
     // a text/html answer instead of a JSON body
     text?: string;
+    // a binary answer (an image) instead of a JSON body
+    blob?: Blob;
+}
+
+function parseBody(text: string): unknown {
+    if (!text) return undefined;
+    try {
+        return JSON.parse(text);
+    } catch {
+        return text;
+    }
 }
 
 // Replaces the global fetch; every request is recorded and answered by the given function
@@ -119,11 +138,17 @@ export function mockFetch(reply: (call: FetchCall) => FetchReply | Promise<Fetch
             const call: FetchCall = {
                 method: request.method,
                 url: request.url,
-                body: text ? JSON.parse(text) : undefined,
+                body: parseBody(text),
                 authorization: request.headers.get("authorization"),
+                contentType: request.headers.get("content-type"),
             };
             calls.push(call);
-            const { status, body, text: html } = await reply(call);
+            const { status, body, text: html, blob } = await reply(call);
+            if (blob !== undefined)
+                return new Response(blob, {
+                    status,
+                    headers: { "Content-Type": blob.type || "application/octet-stream" },
+                });
             if (html !== undefined)
                 return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
             return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -133,6 +158,18 @@ export function mockFetch(reply: (call: FetchCall) => FetchReply | Promise<Fetch
         })
     );
     return calls;
+}
+
+// jsdom's Blob and FormData are not the ones of Node's fetch (undici): a request or a response built from them carries
+// "[object Blob]" instead of the bytes. A blob made by the fetch implementation itself works with both
+export function fetchBlob(content: string, type = "image/jpeg"): Promise<Blob> {
+    return new Response(content, { headers: { "Content-Type": type } }).blob();
+}
+
+// The FormData of the fetch implementation, so that an upload goes out as a real multipart body in tests
+export async function stubFetchFormData(): Promise<void> {
+    const form = await new Response(new URLSearchParams("a=1")).formData();
+    vi.stubGlobal("FormData", form.constructor);
 }
 
 // ProblemDetails body the backend returns for a Result failure (CustomResults.Problem)
