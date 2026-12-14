@@ -2,9 +2,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// SPA-ის API-ის მისამართი ფარდობითია (/api/v1): dev-ში Vite მას AppTravelGuide-ის ჰოსტზე (5070) აგზავნის,
+// SPA-ის API-ის მისამართი ფარდობითია (/api/v1): dev-ში Vite მას AppTravelGuide-ის ჰოსტზე (5081) აგზავნის,
 // production-ში SPA და API ერთ origin-ზეა (ჰოსტის wwwroot)
-const toHost = { target: "http://localhost:5070", changeOrigin: false };
+const toHost = { target: "http://localhost:5081", changeOrigin: false };
 
 // https://vitejs.dev/config/
 export default defineConfig({

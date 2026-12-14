@@ -32,7 +32,7 @@ const rootReducer = combineReducers({
 
 export type TestRootState = ReturnType<typeof rootReducer>;
 
-export const testBaseUrl = "http://localhost:5070/api/v1";
+export const testBaseUrl = "http://localhost:5081/api/v1";
 export const testToken = "test-token";
 
 export interface TestStoreOptions {

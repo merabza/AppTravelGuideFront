@@ -3,7 +3,7 @@
 React frontend of the TravelGuide web app (travelguide.merab.pvt.ge, merabza/TravelGuide#2), built like
 AppErrataGeFront: Vite + React 19 + TypeScript + Redux Toolkit / RTK Query + react-bootstrap + react-router 7. It talks
 to the AppTravelGuide API at the relative `/api/v1` (`VITE_REACT_APP_API_URI`): in development Vite proxies `/api` to
-the backend on 5070, in production the host serves the SPA from its `wwwroot`. Users sign in with appcarcass' Local
+the backend on 5081, in production the host serves the SPA from its `wwwroot`. Users sign in with appcarcass' Local
 mode (the default; no `VITE_AUTH_MODE`): the app's own login and registration pages against BackendCarcass.
 
 ## Repository layout
