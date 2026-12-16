@@ -19,9 +19,7 @@ import {
 import LocationVisits from "./LocationVisits";
 
 vi.mock("./shrinkImage", () => ({
-    shrinkImage: vi.fn((file: File) =>
-        new Response(`small ${file.name}`, { headers: { "Content-Type": "image/jpeg" } }).blob()
-    ),
+    shrinkImage: vi.fn(async (file: File) => (await import("../testUtils/testStore")).fetchBlob(`small ${file.name}`)),
 }));
 
 const visits: LocationVisitModel[] = [

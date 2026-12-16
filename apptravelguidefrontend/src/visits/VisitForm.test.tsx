@@ -18,11 +18,9 @@ import {
 import VisitForm from "./VisitForm";
 import { todayIso } from "./visitFormatters";
 
-// the shrunk photo is a blob of the fetch implementation, so that the upload carries a real multipart body
+// the shrunk photo is a Blob of node:buffer (fetchBlob), so that the upload carries a real multipart body
 vi.mock("./shrinkImage", () => ({
-    shrinkImage: vi.fn((file: File) =>
-        new Response(`small ${file.name}`, { headers: { "Content-Type": "image/jpeg" } }).blob()
-    ),
+    shrinkImage: vi.fn(async (file: File) => (await import("../testUtils/testStore")).fetchBlob(`small ${file.name}`)),
 }));
 
 const motorcycles = [

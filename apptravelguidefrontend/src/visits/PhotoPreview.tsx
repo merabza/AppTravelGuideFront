@@ -14,6 +14,8 @@ const PhotoPreview: FC<PhotoPreviewProps> = ({ photo, onRemove }) => {
 
     useEffect(() => {
         const objectUrl = URL.createObjectURL(photo);
+        // object URL ეფექტის რესურსია (აქ იქმნება, cleanup-ში იშლება), ამიტომ state-ში ეფექტიდან იწერება
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUrl(objectUrl);
         return () => URL.revokeObjectURL(objectUrl);
     }, [photo]);

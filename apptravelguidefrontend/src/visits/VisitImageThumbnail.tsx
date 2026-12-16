@@ -19,6 +19,8 @@ const VisitImageThumbnail: FC<VisitImageThumbnailProps> = ({ visitId, image, onO
     useEffect(() => {
         if (!data) return;
         const objectUrl = URL.createObjectURL(data);
+        // object URL ეფექტის რესურსია (აქ იქმნება, cleanup-ში იშლება), ამიტომ state-ში ეფექტიდან იწერება
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUrl(objectUrl);
         return () => URL.revokeObjectURL(objectUrl);
     }, [data]);

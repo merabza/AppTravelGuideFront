@@ -1,6 +1,7 @@
 //testStore.ts
 
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
 import { vi } from "vitest";
 import { dataTypesApi } from "../appcarcass/redux/api/dataTypesApi";
 import { masterdataApi } from "../appcarcass/redux/api/masterdataApi";
@@ -161,15 +162,29 @@ export function mockFetch(reply: (call: FetchCall) => FetchReply | Promise<Fetch
 }
 
 // jsdom's Blob and FormData are not the ones of Node's fetch (undici): a request or a response built from them carries
-// "[object Blob]" instead of the bytes. A blob made by the fetch implementation itself works with both
+// "[object Blob]" instead of the bytes, and undici's FormData refuses jsdom's Blob. Since Node 26 Response.blob() gives
+// jsdom's Blob too, so the blob is made with the Blob of node:buffer, which works with both
 export function fetchBlob(content: string, type = "image/jpeg"): Promise<Blob> {
-    return new Response(content, { headers: { "Content-Type": type } }).blob();
+    return Promise.resolve(new NodeBlob([content], { type }) as unknown as Blob);
 }
 
-// The FormData of the fetch implementation, so that an upload goes out as a real multipart body in tests
+// The FormData of the fetch implementation, so that an upload goes out as a real multipart body in tests. Since Node 26
+// its append wraps a blob given with a file name into the global File, jsdom's here, which loses the bytes; a File of
+// node:buffer appended without the name keeps them
 export async function stubFetchFormData(): Promise<void> {
     const form = await new Response(new URLSearchParams("a=1")).formData();
-    vi.stubGlobal("FormData", form.constructor);
+    const FetchFormData = form.constructor as typeof FormData;
+    class NodeFileFormData extends FetchFormData {
+        override append(name: string, value: string | Blob, fileName?: string): void {
+            if (typeof value === "string") {
+                super.append(name, value);
+                return;
+            }
+            const file = new NodeFile([value as unknown as NodeBlob], fileName ?? "blob", { type: value.type });
+            super.append(name, file as unknown as Blob);
+        }
+    }
+    vi.stubGlobal("FormData", NodeFileFormData);
 }
 
 // ProblemDetails body the backend returns for a Result failure (CustomResults.Problem)

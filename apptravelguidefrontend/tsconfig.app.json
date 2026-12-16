@@ -4,6 +4,8 @@
         "useDefineForClassFields": true,
         "lib": ["ES2020", "DOM", "DOM.Iterable"],
         "module": "ESNext",
+        // TypeScript 6 @types-ის პაკეტებს თავისით აღარ რთავს; process.env-ს (src/redux/store.ts) და ტესტების node:buffer-ს node-ის ტიპები სჭირდება
+        "types": ["node"],
         "skipLibCheck": true,
 
         /* Bundler mode */
